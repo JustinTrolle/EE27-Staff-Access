@@ -61,7 +61,7 @@ Stage 4: real-time rollup — planned vs checked-in vs scores, feedback wall,
   curated session content and the 30 slot assignments from the previous builder.
 
 ## Stage 2 — Schedule Builder
-- Same planning grid as before (3 days, 14 numbered slots × rooms a–d, K1–K6 keynotes),
+- Same planning grid as before (3 days, 13 numbered slots × rooms a–e, K1–K6 keynotes),
   but sessions now live in the database instead of being hard-coded.
 - Each card has a **DAY** selector (move sessions between day pools, incl. TBD) and the
   **SLOT** number/letter selectors. Changes save instantly and sync to everyone.
