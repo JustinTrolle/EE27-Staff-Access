@@ -223,7 +223,7 @@ const SURVEY=[
  {id:"week",t:"single",q:"Do you prefer the conference to take place during the week or over the weekend?",opts:["During the week","Over the weekend","No preference"]},
  {id:"future",t:"single",q:"Do you plan to attend Endurance Exchange in future years? Please select the appropriate percentage.",opts:["100% - Yes, I will be there","80% - Extremely likely that I will be there","60% - Somewhat likely that I will be there","50% - On the fence about attending","25% - Unlikely that I will be there","0% - No, I will not be there"]}
 ];
-const ROLE_OPTS=["Coach","Race Director","Athlete","Club","Foundation Member","USA Triathlon Partner","Industry Specialist","Presenter","USA Triathlon Staff","Other"];
+const ROLE_OPTS=["Coach","Race Director","Athlete","Club","Foundation Member","USA Triathlon Foundation","USA Triathlon Partner","Industry Specialist","Presenter","USA Triathlon Staff","Other"];
 let SVSTATE=null; // {open, opens_at}
 let SVSAVED={};try{SVSAVED=JSON.parse(localStorage.getItem("ee27_eventsurvey")||"{}")}catch(e){}
 let ME=null;try{ME=JSON.parse(localStorage.getItem("ee27_attendee")||"null")}catch(e){}
