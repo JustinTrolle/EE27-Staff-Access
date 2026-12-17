@@ -83,8 +83,7 @@ Stage 4: real-time rollup — planned vs checked-in vs scores, feedback wall,
   `update ee27_config set survey_opens_at = '2027-01-10T15:30:00-05:00' where id = 'main';`
 - Questions mirror the 2026 post-event survey (roles, value, experience, recommend,
   reasons, satisfaction matrix, open feedback, format/feature/month preferences, future
-  attendance), updated for the EE27 program (Friday/Saturday Happy Hours, Sunday Fun
-  Run 5K, Morning Group Workouts).
+  attendance), updated for the EE27 program (Sunday Fun Run, Morning Group Workouts).
 - To preview the form before it opens, add `?preview=1` to the participant dashboard URL.
 - Attendees can revise and resubmit; each attendee holds one response.
 - Results appear on the tracking dashboard's **EVENT SURVEY** tab: response counts with
