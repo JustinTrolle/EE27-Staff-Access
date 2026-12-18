@@ -70,7 +70,15 @@ Stage 4: presentation tracking by time slot (sign-ups, check-ins, ratings, comme
 - Presenter names still link to their Google Drive folders where available.
 
 ## Stage 3 — Participant Dashboard
-- Attendee registers once per device (name, email, coach/RD/other) — no password.
+- Attendee registers once (name, email, roles) — no password.
+- **Same schedule on a second device:** the sign-in screen has "Already registered on
+  another device?" Enter the registered email and that device uses the same profile
+  (`ee27_find_attendee`). Registering with an email that is already on file links to the
+  existing profile instead of creating a duplicate (it asks first if the name differs).
+  Picks and check-ins refresh every 60 seconds; Fun Run interest, which sessions already
+  have feedback, and whether the event survey is done come from `ee27_my_state`. Ratings,
+  comments and survey answers are never sent back to a device. Email stays optional, and
+  a profile without one cannot be opened on a second device.
 - Day tabs show only sessions that have a slot; open slots and unscheduled sessions are
   hidden from participants automatically.
 - Per session: **Add to my schedule** (interest signal), **Check in** (attendance),

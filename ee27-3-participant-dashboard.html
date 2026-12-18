@@ -30,6 +30,15 @@ header .who a{color:#FFD3DD;cursor:pointer;text-decoration:underline}
 .gate input,.gate select{width:100%;padding:9px;border:1px solid var(--usat-gray-border);border-radius:3px;font-size:.9rem}
 .gate input[type=checkbox]{width:auto;padding:0;margin:0;flex-shrink:0;accent-color:var(--usat-red)}
 .gate .sv-opt{display:flex;align-items:center;gap:8px;font-size:.85rem}
+.gate .linkbox{background:#fff;border:1px solid var(--usat-blue);border-radius:4px;padding:12px 14px;margin-bottom:4px}
+.gate .linkbox b{display:block;font-family:var(--font-heading);font-size:.74rem;letter-spacing:.4px;color:var(--usat-blue);text-transform:uppercase}
+.gate .linkbox span{display:block;font-size:.76rem;color:var(--usat-gray-mid);margin:3px 0 8px;line-height:1.35}
+.gate .linkrow{display:flex;gap:8px;flex-wrap:wrap}
+.gate .linkrow input{flex:1 1 170px;width:auto;min-width:0}
+.gate .linkrow .btn{flex:0 0 auto;background:var(--usat-blue)}
+.gate .linkbox .err{margin-top:6px;text-align:left;min-height:0}
+.gate .gate-or{text-align:center;font-family:var(--font-heading);font-size:.68rem;letter-spacing:.6px;text-transform:uppercase;color:var(--usat-gray-mid);margin:16px 0 2px}
+.gate .gate-hint{font-size:.72rem;color:var(--usat-gray-mid);margin-top:4px;line-height:1.35}
 .gate .err{color:var(--usat-red);font-size:.78rem;margin-top:8px;font-weight:bold;min-height:1em;text-align:center}
 .btn{font-family:var(--font-heading);font-size:.7rem;letter-spacing:.5px;padding:9px 15px;border-radius:4px;border:none;background:var(--usat-red);color:#fff;cursor:pointer}
 .btn:hover{background:#8a0a2b}
@@ -374,19 +383,30 @@ let SVSAVED={};try{SVSAVED=JSON.parse(localStorage.getItem("ee27_eventsurvey")||
 let ME=null;try{ME=JSON.parse(localStorage.getItem("ee27_attendee")||"null")}catch(e){}
 let MYFB={};try{MYFB=JSON.parse(localStorage.getItem("ee27_myfeedback")||"{}")}catch(e){}
 let SESSIONS=[],SEL=new Set(),CHK=new Set(),TAB="1";
-let ACT=new Set(),ACT_LOADED=false; // non-session activities this attendee is interested in (e.g. "fun_run")
+let ACT=new Set(); // non-session activities this attendee is interested in (e.g. "fun_run")
 const ACT_LABEL={fun_run:"Fun Run"};
 let LOGOS={}; // id -> {name,link,w,h,updated_at,image}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 let TOAST_T=0;
 function toast(msg,ms){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(TOAST_T);TOAST_T=setTimeout(()=>t.classList.remove("show"),ms||2200)}
 // ---------- registration ----------
-function gateHTML(msg){
+function gateHTML(msg,linkMsg){
   return `<div class="gate">
     <h2>WELCOME TO ENDURANCE EXCHANGE 2027</h2>
-    <p>Register once on this device to build your personal schedule, check in to sessions, and share feedback.</p>
-    <label>Full name</label><input id="r-name" placeholder="Your name">
-    <label>Email</label><input id="r-email" type="email" placeholder="you@example.com">
+    <p>Register once to build your personal schedule, check in to sessions, and share feedback.</p>
+    <div class="linkbox">
+      <b>Already registered on another device?</b>
+      <span>Enter the email you registered with and your saved schedule loads here.</span>
+      <div class="linkrow">
+        <input id="l-email" type="email" placeholder="you@example.com" autocomplete="email" onkeydown="if(event.key==='Enter')linkDevice()">
+        <button class="btn" onclick="linkDevice()">LOAD MY SCHEDULE</button>
+      </div>
+      <div class="err">${esc(linkMsg||"")}</div>
+    </div>
+    <div class="gate-or">New here? Register below</div>
+    <label>Full name</label><input id="r-name" placeholder="Your name" autocomplete="name">
+    <label>Email</label><input id="r-email" type="email" placeholder="you@example.com" autocomplete="email">
+    <div class="gate-hint">Use the same email on your phone and computer and your schedule follows you.</div>
     <label>I am a… (choose all that apply)</label>
     <div style="text-align:left;background:#fff;border:1px solid var(--usat-gray-border);border-radius:3px;padding:8px 10px">
       ${ROLE_OPTS.map(r=>`<label class="sv-opt" style="padding:3px 0"><input type="checkbox" name="r-role" value="${esc(r)}" ${r==="Other"?`onchange="document.getElementById('r-other-wrap').style.display=this.checked?'block':'none'"`:""}> ${esc(r)}</label>`).join("")}
@@ -409,6 +429,13 @@ async function register(){
   // primary role keeps the coach/RD rollup on the tracking dashboard working
   const role=roles.includes("Coach")?"coach":roles.includes("Race Director")?"race_director":"other";
   try{
+    if(EMAIL_RE.test(email)){
+      const p=await findByEmail(email);
+      if(p&&p.id){
+        const same=String(p.name||"").trim().toLowerCase()===name.toLowerCase();
+        if(same||confirm("This email is already registered to "+p.name+".\n\nOK: load that saved schedule on this device.\nCancel: register as a new person.")){await adopt(p);return}
+      }
+    }
     const id=(crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
     const r=await fetch(SUPA_URL+"/rest/v1/ee27_attendees",{method:"POST",
       headers:{...H,"Prefer":"return=minimal"},
@@ -417,15 +444,49 @@ async function register(){
     ME={id,name,email,role,roles};
     localStorage.setItem("ee27_attendee",JSON.stringify(ME));
     await loadAll();render();
-  }catch(e){document.getElementById("main").innerHTML=gateHTML("Connection problem — please try again.")}
+  }catch(e){document.getElementById("main").innerHTML=gateHTML("Connection problem — please try again.");keepReg(name,email)}
+}
+// ---------- use the same registration on another device ----------
+const EMAIL_RE=/^\S+@\S+\.\S+$/;
+async function findByEmail(email){
+  const r=await saveFetch(SUPA_URL+"/rest/v1/rpc/ee27_find_attendee",{method:"POST",headers:H,body:JSON.stringify({p_email:email})});
+  if(!r.ok)throw new Error("lookup failed");
+  return await r.json(); // the saved profile, or null when the email is not registered
+}
+// make this device use an existing registration; everything saved under it loads from the server
+async function adopt(p){
+  ME={id:p.id,name:p.name,email:p.email||"",role:p.role,roles:Array.isArray(p.roles)?p.roles:[]};
+  localStorage.setItem("ee27_attendee",JSON.stringify(ME));
+  MYFB={};localStorage.removeItem("ee27_myfeedback");
+  SVSAVED={};localStorage.removeItem("ee27_eventsurvey");
+  for(const k in FB)delete FB[k];
+  SEL=new Set();CHK=new Set();ACT=new Set();
+  await loadAll();render();
+  toast("Welcome back, "+ME.name+". Your saved schedule is loaded.",4500);
+}
+let GATE_BUSY=false;
+async function linkDevice(){
+  if(GATE_BUSY)return;
+  const email=document.getElementById("l-email").value.trim();
+  const show=m=>{document.getElementById("main").innerHTML=gateHTML("",m);document.getElementById("l-email").value=email};
+  if(!EMAIL_RE.test(email)){show("Please enter the email you registered with.");return}
+  GATE_BUSY=true;
+  try{
+    const p=await findByEmail(email);
+    if(p&&p.id)await adopt(p);
+    else show("We couldn't find a registration with that email. Check the spelling, or register below.");
+  }catch(e){show("Connection problem. Please try again.")}
+  GATE_BUSY=false;
 }
 function keepReg(name,email){
   const n=document.getElementById("r-name"),e=document.getElementById("r-email");
   if(n)n.value=name;if(e)e.value=email;
 }
 function signout(){
-  if(!confirm("Reset this device? Your selections stay saved, but you'll register again with a fresh profile."))return;
-  localStorage.removeItem("ee27_attendee");localStorage.removeItem("ee27_myfeedback");ME=null;ACT=new Set();ACT_LOADED=false;render();
+  if(!confirm("Reset this device? Your schedule stays saved. To get it back, enter your email on the next screen."))return;
+  localStorage.removeItem("ee27_attendee");localStorage.removeItem("ee27_myfeedback");localStorage.removeItem("ee27_eventsurvey");
+  MYFB={};SVSAVED={};for(const k in FB)delete FB[k];
+  ME=null;SEL=new Set();CHK=new Set();ACT=new Set();render();
 }
 // ---------- data ----------
 async function loadAll(){
@@ -437,7 +498,7 @@ async function loadAll(){
       mine?fetch(SUPA_URL+"/rest/v1/ee27_selections?select=session_key,selected"+mine,{headers:H}):null,
       mine?fetch(SUPA_URL+"/rest/v1/ee27_attendance?select=session_key"+mine,{headers:H}):null,
       fetch(SUPA_URL+"/rest/v1/rpc/ee27_survey_state",{method:"POST",headers:H,body:"{}"}),
-      mine&&!ACT_LOADED?fetch(SUPA_URL+"/rest/v1/rpc/ee27_my_activities",{method:"POST",headers:H,body:JSON.stringify({p_attendee:ME.id})}):null
+      mine?fetch(SUPA_URL+"/rest/v1/rpc/ee27_my_state",{method:"POST",headers:H,body:JSON.stringify({p_attendee:ME.id})}):null
     ]);
     if(rsv.ok)SVSTATE=await rsv.json();
     if(rs.ok)SESSIONS=await rs.json();
@@ -455,10 +516,16 @@ async function loadAll(){
       PEND_CHK.forEach((on,k)=>{if(on)next.add(k);else next.delete(k)});
       CHK=next;
     }
+    // activity interest, feedback and the event survey done on another device show up here too
     if(ract&&ract.ok){
-      const next=new Set(await ract.json());
+      const st=await ract.json()||{};
+      const next=new Set(st.activities||[]);
       PEND_ACT.forEach((on,k)=>{if(on)next.add(k);else next.delete(k)});
-      ACT=next;ACT_LOADED=true;
+      ACT=next;
+      let changed=false;
+      (st.feedback_keys||[]).forEach(k=>{if(!(MYFB[k]&&MYFB[k].done)){MYFB[k]={content:0,presenter:0,fu:false,...(MYFB[k]||{}),done:true};changed=true}});
+      if(changed)localStorage.setItem("ee27_myfeedback",JSON.stringify(MYFB));
+      if(st.survey_done&&!SVSAVED.done){SVSAVED={done:true,answers:SVSAVED.answers||{}};localStorage.setItem("ee27_eventsurvey",JSON.stringify(SVSAVED))}
     }
   }catch(e){}
 }
