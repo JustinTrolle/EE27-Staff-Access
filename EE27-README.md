@@ -42,8 +42,9 @@ Stage 3: participants see only slotted sessions, register, pick sessions,
          check in on site, and rate content/presenter afterward
         │
         ▼
-Stage 4: real-time rollup — planned vs checked-in vs scores, feedback wall,
-         follow-up outreach list, attendee list, CSV exports (auto-refresh 60s)
+Stage 4: presentation tracking by time slot (sign-ups, check-ins, ratings, comments),
+         popularity and score charts, feedback wall, follow-up lists per presentation,
+         attendee list, session rollup, CSV and Word exports (auto-refresh 60s)
 ```
 
 ## Stage 1 — Session Intake
@@ -92,9 +93,22 @@ Stage 4: real-time rollup — planned vs checked-in vs scores, feedback wall,
 
 ## Stage 4 — Tracking Dashboard
 - KPI tiles: attendees, selections, check-ins, feedback responses, follow-up requests.
-- Session rollup: planned (by role split) vs checked-in vs average scores, sortable;
-  click a row to jump to that session's feedback.
-- Feedback wall, follow-up outreach list, attendee roster — each with CSV export.
+- **Presentation Tracking** (first button, opens by default): every time slot with its
+  five rooms across the page (one card for a general session). Each card shows room,
+  title, presenter, sign-ups ("Add to my schedule") and check-ins with a CSV list of
+  names and emails for each, 5-star content and presenter ratings with the average out
+  of 5, a comments drop-down, and a Word report for that session. Below the grid: ranked
+  bar charts for most popular topics (by check-ins, or sign-ups) and for combined score
+  (average of the content and presenter ratings), then an all-sessions Word report and
+  an all-data CSV (one row per attendee per session).
+- Feedback wall and attendee roster, each with CSV export.
+- Follow-up list: one outreach list per presentation in programme order, a single Word
+  document holding every presentation's list, and the flat outreach CSV.
+- Session rollup (button beside Sign Out): planned (by role split) vs checked-in vs
+  average scores. Listed in programme order; topics without a slot sit at the bottom,
+  not-selected topics last. Column headers re-sort the scheduled sessions; click a row
+  to jump to that session's feedback.
+- Word reports are built in the browser by the page itself (no library, no server).
 
 ## Backend (Supabase project `vzwpdsnxstazpfukdbak`)
 - Tables: `ee27_sessions`, `ee27_contacts` (presenter email/phone — admin-only),
