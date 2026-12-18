@@ -469,6 +469,22 @@ function chartsHTML(){
   }
   return h;
 }
+// ---------- activity interest (Sunday Fun Run) ----------
+function actList(act){return (DATA.activities||[]).filter(x=>x.activity===act)}
+function funRunHTML(){
+  const list=actList("fun_run"),ppl=list.map(x=>ATT[x.attendee_id]).filter(Boolean);
+  const nC=ppl.filter(a=>a.role==="coach").length,nRD=ppl.filter(a=>a.role==="race_director").length,nO=list.length-nC-nRD;
+  return `<div class="pt-time">7:00 AM — SUNDAY FUN RUN</div>
+    <div class="pt-grid single"><div class="pt-card" style="display:block">
+      <div class="pt-stat" style="border-top:none;padding:0"><span class="n">${list.length}</span><span class="l">Interested in joining<small>tapped “I’m interested in joining” on the Sunday page${list.length?` · ${nC} coaches · ${nRD} RDs · ${nO} other`:""}</small></span>
+        <button class="mini" ${list.length?"":"disabled"} onclick="exportActivity('fun_run')">&#11015; LIST</button></div>
+    </div></div>`;
+}
+function exportActivity(act){
+  const at={};actList(act).forEach(x=>at[x.attendee_id]=x.created_at);
+  dlCSV("EE27_sunday-fun-run_interested.csv",people(Object.keys(at)).map(a=>
+    ({name:a.name||"",email:a.email||"",role:roleTxt(a),marked_interested_at:fmtX(at[a.id])})));
+}
 function trackingHTML(){
   const bySlot={};Object.values(ROWS).forEach(r=>{if(r.slot)bySlot[r.slot]=r});
   const jump=(id,label)=>`<button class="mini" onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth',block:'start'})">${label}</button>`;
@@ -477,6 +493,7 @@ function trackingHTML(){
   <div class="pt-jump">Jump to: ${["1","2","3"].map(d=>jump("pt-day-"+d,"DAY "+d+" · "+esc(DAY_META[d].date.split(",")[0]).toUpperCase())).join("")}${jump("pt-charts","POPULARITY &amp; SCORE CHARTS")}${jump("pt-all","DOWNLOAD EVERYTHING")}</div>`;
   for(const d of ["1","2","3"]){
     h+=`<div class="pt-day" id="pt-day-${d}">DAY ${d} · ${esc(DAY_META[d].date).toUpperCase()}</div>`;
+    if(d==="3")h+=funRunHTML();
     for(const [time,type,n] of DAY_META[d].rows){
       if(type==="sess")h+=`<div class="pt-time">${esc(time)} — CONCURRENT SESSIONS</div>
         <div class="pt-grid">${LETTERS.map((L,i)=>ptCardHTML(bySlot[n+L],ROOMS[i])).join("")}</div>`;
@@ -588,15 +605,16 @@ function attendeesHTML(){
   let h=`<h3 class="sec">REGISTERED ATTENDEES</h3>
   <div style="margin-bottom:8px"><button class="btn" onclick="exportAttendees()">&#11015; EXPORT ATTENDEES CSV</button></div>`;
   if(!list.length)return h+`<div class="empty">No registrations yet.</div>`;
-  h+=`<div style="overflow-x:auto"><table class="rpt"><tr><th>NAME</th><th>ROLE</th><th>EMAIL</th><th class="num">PLANNED</th><th class="num">CHECKED IN</th><th>REGISTERED</th><th></th></tr>`;
+  h+=`<div style="overflow-x:auto"><table class="rpt"><tr><th>NAME</th><th>ROLE</th><th>EMAIL</th><th class="num">PLANNED</th><th class="num">CHECKED IN</th><th class="num">FUN RUN</th><th>REGISTERED</th><th></th></tr>`;
+  const funBy=new Set(actList("fun_run").map(x=>x.attendee_id));
   const selBy={},chkBy={};
   (DATA.selections||[]).forEach(s=>{if(s.selected)selBy[s.attendee_id]=(selBy[s.attendee_id]||0)+1});
   (DATA.attendance||[]).forEach(t=>{chkBy[t.attendee_id]=(chkBy[t.attendee_id]||0)+1});
   for(const a of list){
     const rolesTxt=(a.roles&&a.roles.length)?`<div style="font-size:.66rem;color:var(--usat-gray-mid);margin-top:2px">${esc(a.roles.join(", "))}</div>`:"";
     h+=`<tr><td><b>${esc(a.name)}</b></td><td>${roleB(a.role)}${rolesTxt}</td><td>${esc(a.email||"")}</td>
-      <td class="num">${selBy[a.id]||""}</td><td class="num">${chkBy[a.id]||""}</td><td>${fmtT(a.created_at)}</td>
-      <td class="num"><button class="btn" style="background:#fff;color:var(--usat-red);border:1px solid var(--usat-red);padding:4px 9px;font-size:.6rem" onclick="removeAttendee('${a.id}')" title="Permanently remove this attendee and all their selections, check-ins, feedback, and survey response">✕ REMOVE</button></td></tr>`;
+      <td class="num">${selBy[a.id]||""}</td><td class="num">${chkBy[a.id]||""}</td><td class="num">${funBy.has(a.id)?"&#10003;":""}</td><td>${fmtT(a.created_at)}</td>
+      <td class="num"><button class="btn" style="background:#fff;color:var(--usat-red);border:1px solid var(--usat-red);padding:4px 9px;font-size:.6rem" onclick="removeAttendee('${a.id}')" title="Permanently remove this attendee and all their selections, check-ins, Fun Run interest, feedback, and survey response">✕ REMOVE</button></td></tr>`;
   }
   return h+"</table></div>";
 }
@@ -701,7 +719,8 @@ function exportFollowups(){
     return {name:a.name||"",role:a.role||"",email:f.followup_email||a.email||"",session:r?r.title:f.session_key,speaker:r?r.speaker:"",requested_at:f.submitted_at};}));
 }
 function exportAttendees(){
-  dlCSV("EE27_attendees.csv",(DATA.attendees||[]).map(a=>({name:a.name,role:a.role,roles:(a.roles||[]).join("; "),email:a.email||"",registered_at:a.created_at})));
+  const fun=new Set(actList("fun_run").map(x=>x.attendee_id));
+  dlCSV("EE27_attendees.csv",(DATA.attendees||[]).map(a=>({name:a.name,role:a.role,roles:(a.roles||[]).join("; "),email:a.email||"",registered_at:a.created_at,fun_run_interest:fun.has(a.id)?"yes":""})));
 }
 // ---------- per-session and all-session downloads ----------
 function slug(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48)||"session"}

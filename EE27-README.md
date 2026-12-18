@@ -76,6 +76,13 @@ Stage 4: presentation tracking by time slot (sign-ups, check-ins, ratings, comme
 - Per session: **Add to my schedule** (interest signal), **Check in** (attendance),
   **Give feedback** (1–5 stars for content and presenter, comments, follow-up request).
 - "My Schedule" tab shows their picks in chronological order.
+- Sunday 7:00 AM **Fun Run** row has an **I'm interested in joining** button so staff
+  can plan for numbers. It is stored in `ee27_activity_interest` (one row per attendee),
+  written through `ee27_set_activity` and read back through `ee27_my_activities`. The
+  count, a coach / RD / other split and a downloadable list (name, email) are at the top
+  of Day 3 on the Tracking Dashboard's Presentation Tracking view, and the Attendees tab
+  and its CSV carry a Fun Run column. To add the button to another non-session row, give
+  that row an activity id in `DAY_META` and allow the id in the table's check constraint.
 
 ### Conference-wide post-event survey
 - The participant dashboard has an **EVENT SURVEY** tab that stays locked 🔒 until

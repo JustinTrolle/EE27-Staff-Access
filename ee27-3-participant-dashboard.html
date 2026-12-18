@@ -44,6 +44,8 @@ header .who a{color:#FFD3DD;cursor:pointer;text-decoration:underline}
 .band{background:var(--usat-gray-light);border:1px solid var(--usat-gray-border);border-radius:4px;padding:8px 12px;font-size:.8rem;font-weight:bold;margin-bottom:10px;display:flex;gap:10px}
 .band .t{color:var(--usat-blue);white-space:nowrap}
 .band .bn{display:block;font-weight:normal;font-size:.76rem;line-height:1.35;margin-top:2px}
+.band .actions{align-items:center;margin-top:8px}
+.band .bh{font-weight:normal;font-size:.72rem;color:var(--usat-gray-mid)}
 .timeblock{margin-bottom:14px}
 .timeblock .th{font-family:var(--font-heading);font-size:.74rem;color:#fff;background:var(--usat-blue);border-radius:4px 4px 0 0;padding:6px 12px;letter-spacing:.5px}
 .tb-body{border:1px solid var(--usat-gray-border);border-top:none;border-radius:0 0 4px 4px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;background:#fafafa}
@@ -326,7 +328,7 @@ const SUPA_KEY="sb_publishable_boHol6--f9_CgCSq1jyaSg_OuI42zyv";
 const H={"apikey":SUPA_KEY,"Authorization":"Bearer "+SUPA_KEY,"Content-Type":"application/json"};
 const ROOMS=["Caribbean Ballroom IV–VI","Boca I & II","Boca V & VI","Boca III & IV","Caribbean I–III"];
 const LETTERS=["a","b","c","d","e"];
-const DAY_META = {"1": {"date": "Friday, January 8", "theme": "Day 1 — Innovation and Intelligence", "rows": [["7:00 – 9:00 AM", "band", "Packet Pickup", "Attendees must pick up their credential before attending any sessions."], ["9:00 – 9:45 AM", "sess", 1], ["10:00 – 10:45 AM", "sess", 2], ["11:00 AM – 12:00 PM", "band", "Light Lunch", "On your own. Lunch is not provided."], ["12:00 – 1:00 PM", "key", "Artificial Intelligence & Innovation Keynote"], ["1:00 – 1:45 PM", "sess", 3], ["2:00 – 2:45 PM", "sess", 4], ["3:00 – 3:45 PM", "band", "Networking Time and Coffee Break — Expo Engagement"], ["4:00 – 4:45 PM", "sess", 5], ["5:00 – 5:45 PM", "sess", 6], ["6:00 – 7:00 PM", "band", "Welcome Reception in Foyer"]]}, "2": {"date": "Saturday, January 9", "theme": "Day 2 — Human Connection and Community", "rows": [["8:00 – 9:00 AM", "band", "Breakfast", "Provided. One plate per attendee."], ["9:00 – 10:00 AM", "key", "Human Connection and Community Keynote"], ["10:00 – 10:45 AM", "sess", 7], ["11:00 – 11:45 AM", "sess", 8], ["12:00 – 1:00 PM", "band", "Lunch", "Provided. One plate per attendee."], ["1:00 – 1:45 PM", "sess", 9], ["2:00 – 2:45 PM", "sess", 10], ["3:00 – 3:45 PM", "band", "Networking Time and Coffee Break — Expo Engagement"], ["4:00 – 4:45 PM", "sess", 11], ["5:00 – 5:45 PM", "sess", 12]]}, "3": {"date": "Sunday, January 10", "theme": "Day 3 — The Road to LA2028", "rows": [["7:00 AM", "band", "Fun Run", "Please arrive by 6:45 AM. Meet outside the main entrance to the Conference Center / entrance to Endurance Exchange."], ["8:00 – 9:00 AM", "band", "Breakfast", "Provided. One plate per attendee."], ["9:00 – 9:45 AM", "key", "2026 State of the Sport Survey Presentation"], ["9:45 – 10:30 AM", "key", "USA Triathlon 2026 Behavioral Data and Trends"], ["10:30 – 11:30 AM", "key", "Panel Discussion: State of the Sport, Data and Trends"], ["11:30 AM – 12:30 PM", "band", "Networking Break + Lunch on own"], ["12:30 – 1:30 PM", "key", "Action Brainstorming"], ["1:45 – 2:30 PM", "sess", 13]]}};
+const DAY_META = {"1": {"date": "Friday, January 8", "theme": "Day 1 — Innovation and Intelligence", "rows": [["7:00 – 9:00 AM", "band", "Packet Pickup", "Attendees must pick up their credential before attending any sessions."], ["9:00 – 9:45 AM", "sess", 1], ["10:00 – 10:45 AM", "sess", 2], ["11:00 AM – 12:00 PM", "band", "Light Lunch", "On your own. Lunch is not provided."], ["12:00 – 1:00 PM", "key", "Artificial Intelligence & Innovation Keynote"], ["1:00 – 1:45 PM", "sess", 3], ["2:00 – 2:45 PM", "sess", 4], ["3:00 – 3:45 PM", "band", "Networking Time and Coffee Break — Expo Engagement"], ["4:00 – 4:45 PM", "sess", 5], ["5:00 – 5:45 PM", "sess", 6], ["6:00 – 7:00 PM", "band", "Welcome Reception in Foyer"]]}, "2": {"date": "Saturday, January 9", "theme": "Day 2 — Human Connection and Community", "rows": [["8:00 – 9:00 AM", "band", "Breakfast", "Provided. One plate per attendee."], ["9:00 – 10:00 AM", "key", "Human Connection and Community Keynote"], ["10:00 – 10:45 AM", "sess", 7], ["11:00 – 11:45 AM", "sess", 8], ["12:00 – 1:00 PM", "band", "Lunch", "Provided. One plate per attendee."], ["1:00 – 1:45 PM", "sess", 9], ["2:00 – 2:45 PM", "sess", 10], ["3:00 – 3:45 PM", "band", "Networking Time and Coffee Break — Expo Engagement"], ["4:00 – 4:45 PM", "sess", 11], ["5:00 – 5:45 PM", "sess", 12]]}, "3": {"date": "Sunday, January 10", "theme": "Day 3 — The Road to LA2028", "rows": [["7:00 AM", "band", "Fun Run", "Please arrive by 6:45 AM. Meet outside the main entrance to the Conference Center / entrance to Endurance Exchange.", "fun_run"], ["8:00 – 9:00 AM", "band", "Breakfast", "Provided. One plate per attendee."], ["9:00 – 9:45 AM", "key", "2026 State of the Sport Survey Presentation"], ["9:45 – 10:30 AM", "key", "USA Triathlon 2026 Behavioral Data and Trends"], ["10:30 – 11:30 AM", "key", "Panel Discussion: State of the Sport, Data and Trends"], ["11:30 AM – 12:30 PM", "band", "Networking Break + Lunch on own"], ["12:30 – 1:30 PM", "key", "Action Brainstorming"], ["1:45 – 2:30 PM", "sess", 13]]}};
 // slot -> {day,time} lookup built from DAY_META
 const SLOTINFO={};
 (function(){
@@ -372,6 +374,8 @@ let SVSAVED={};try{SVSAVED=JSON.parse(localStorage.getItem("ee27_eventsurvey")||
 let ME=null;try{ME=JSON.parse(localStorage.getItem("ee27_attendee")||"null")}catch(e){}
 let MYFB={};try{MYFB=JSON.parse(localStorage.getItem("ee27_myfeedback")||"{}")}catch(e){}
 let SESSIONS=[],SEL=new Set(),CHK=new Set(),TAB="1";
+let ACT=new Set(),ACT_LOADED=false; // non-session activities this attendee is interested in (e.g. "fun_run")
+const ACT_LABEL={fun_run:"Fun Run"};
 let LOGOS={}; // id -> {name,link,w,h,updated_at,image}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 let TOAST_T=0;
@@ -421,18 +425,19 @@ function keepReg(name,email){
 }
 function signout(){
   if(!confirm("Reset this device? Your selections stay saved, but you'll register again with a fresh profile."))return;
-  localStorage.removeItem("ee27_attendee");localStorage.removeItem("ee27_myfeedback");ME=null;render();
+  localStorage.removeItem("ee27_attendee");localStorage.removeItem("ee27_myfeedback");ME=null;ACT=new Set();ACT_LOADED=false;render();
 }
 // ---------- data ----------
 async function loadAll(){
   try{
     // each device asks only for its own picks and check-ins (a few dozen rows at most), never the whole event's
     const mine=ME?"&attendee_id=eq."+encodeURIComponent(ME.id):null;
-    const [rs,rsel,ratt,rsv]=await Promise.all([
+    const [rs,rsel,ratt,rsv,ract]=await Promise.all([
       fetch(SUPA_URL+"/rest/v1/ee27_sessions?select=key,title,speaker,org,fmt,track,day,slot,summary,takeaways,logo_id&slot=not.is.null",{headers:H}),
       mine?fetch(SUPA_URL+"/rest/v1/ee27_selections?select=session_key,selected"+mine,{headers:H}):null,
       mine?fetch(SUPA_URL+"/rest/v1/ee27_attendance?select=session_key"+mine,{headers:H}):null,
-      fetch(SUPA_URL+"/rest/v1/rpc/ee27_survey_state",{method:"POST",headers:H,body:"{}"})
+      fetch(SUPA_URL+"/rest/v1/rpc/ee27_survey_state",{method:"POST",headers:H,body:"{}"}),
+      mine&&!ACT_LOADED?fetch(SUPA_URL+"/rest/v1/rpc/ee27_my_activities",{method:"POST",headers:H,body:JSON.stringify({p_attendee:ME.id})}):null
     ]);
     if(rsv.ok)SVSTATE=await rsv.json();
     if(rs.ok)SESSIONS=await rs.json();
@@ -449,6 +454,11 @@ async function loadAll(){
       (await ratt.json()).forEach(t=>next.add(t.session_key));
       PEND_CHK.forEach((on,k)=>{if(on)next.add(k);else next.delete(k)});
       CHK=next;
+    }
+    if(ract&&ract.ok){
+      const next=new Set(await ract.json());
+      PEND_ACT.forEach((on,k)=>{if(on)next.add(k);else next.delete(k)});
+      ACT=next;ACT_LOADED=true;
     }
   }catch(e){}
 }
@@ -493,7 +503,7 @@ function logoHTML(s){
 function bySlot(slot){return SESSIONS.find(s=>s.slot===slot)}
 // ---------- actions ----------
 // taps still being saved: session key -> the state the attendee asked for
-const PEND_SEL=new Map(),PEND_CHK=new Map();
+const PEND_SEL=new Map(),PEND_CHK=new Map(),PEND_ACT=new Map();
 // a save request that gives up after 12 seconds, so a weak signal becomes a clear message instead of a silent hang
 function saveFetch(url,opts){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
@@ -537,6 +547,13 @@ async function checkIn(key){
         body:JSON.stringify({attendee_id:ME.id,session_key:key})})
     :saveFetch(`${SUPA_URL}/rest/v1/ee27_attendance?attendee_id=eq.${ME.id}&session_key=eq.${encodeURIComponent(key)}`,{method:"DELETE",headers:H}),
     on?"Checked in ✓":"Check-in removed");
+}
+async function toggleAct(act){
+  if(PEND_ACT.has(act))return;
+  const on=!ACT.has(act),name=ACT_LABEL[act]||"activity";
+  await saveTap(()=>ACT,PEND_ACT,act,on,()=>saveFetch(`${SUPA_URL}/rest/v1/rpc/ee27_set_activity`,{method:"POST",
+      headers:H,body:JSON.stringify({p_attendee:ME.id,p_activity:act,p_on:on})}),
+    on?`Thanks, you're counted for the ${name} ✓`:`Removed. You're no longer counted for the ${name}`);
 }
 const FB={};
 function fbState(key){if(!FB[key])FB[key]={content:MYFB[key]?.content||0,presenter:MYFB[key]?.presenter||0,fu:MYFB[key]?.fu||false};return FB[key]}
@@ -601,13 +618,19 @@ function cardHTML(s,room,isKey){
   </div>`;
 }
 function toggleCard(key){const el=cardEl(key);if(el)el.classList.toggle("open")}
+// a non-session row (meals, breaks, Fun Run); rows with an activity id get an interest button
+function bandHTML([time,,label,note,act]){
+  const on=!!act&&ACT.has(act);
+  return `<div class="band"><span class="t">${esc(time)}</span><span>${esc(label)}${note?`<span class="bn">${esc(note)}</span>`:""}${act?`<span class="actions"><button class="act ${on?"on":""}" onclick="toggleAct('${esc(act)}')" title="${on?"Tap again if your plans change":"Let the organizers know you plan to join"}">${on?"✓ I'M INTERESTED":"☆ I'M INTERESTED IN JOINING"}</button><span class="bh">${on?"Thanks. Tap again if your plans change.":"Tap so we know how many to expect."}</span></span>`:""}</span></div>`;
+}
 function dayHTML(d){
   const meta=DAY_META[d];
   let h=`<div class="day-title">${esc(meta.date).toUpperCase()}</div><div class="day-theme">${esc(meta.theme)}</div>`;
   let k=0;
   for(const dd of ["1","2","3"]){if(dd===d)break;for(const r of DAY_META[dd].rows)if(r[1]==="key")k++;}
-  for(const[time,type,label,note]of meta.rows){
-    if(type==="band"){h+=`<div class="band"><span class="t">${esc(time)}</span><span>${esc(label)}${note?`<span class="bn">${esc(note)}</span>`:""}</span></div>`;}
+  for(const row of meta.rows){
+    const [time,type,label]=row;
+    if(type==="band"){h+=bandHTML(row);}
     else if(type==="key"){
       k++;const kid="k"+k;const s=bySlot(kid);
       h+=`<div class="timeblock"><div class="th">${esc(time)} — GENERAL SESSION</div><div class="tb-body" style="grid-template-columns:1fr">`;
@@ -624,14 +647,16 @@ function dayHTML(d){
   return h;
 }
 function myHTML(){
-  const mine=SESSIONS.filter(s=>SEL.has(s.key));
-  if(!mine.length)return `<div class="empty">Nothing on your schedule yet — browse the days above and tap “Add to my schedule”.</div>`;
   const ord=s=>{const i=SLOTINFO[s.slot];return i?Number(i.day)*100+DAY_META[i.day].rows.findIndex(r=>r[0]===i.time):999};
-  mine.sort((a,b)=>ord(a)-ord(b));
+  const items=SESSIONS.filter(s=>SEL.has(s.key)).map(s=>({o:ord(s),day:(SLOTINFO[s.slot]||{}).day,s}));
+  for(const d of ["1","2","3"])DAY_META[d].rows.forEach((r,idx)=>{if(r[1]==="band"&&r[4]&&ACT.has(r[4]))items.push({o:Number(d)*100+idx,day:d,band:r})});
+  if(!items.length)return `<div class="empty">Nothing on your schedule yet — browse the days above and tap “Add to my schedule”.</div>`;
+  items.sort((a,b)=>a.o-b.o);
   let h="",lastDay="";
-  for(const s of mine){
-    const i=SLOTINFO[s.slot]||{};
-    if(i.day!==lastDay){lastDay=i.day;h+=`<div class="day-title">${esc((DAY_META[i.day]||{}).date||"").toUpperCase()}</div>`;}
+  for(const it of items){
+    if(it.day!==lastDay){lastDay=it.day;h+=`<div class="day-title">${esc((DAY_META[it.day]||{}).date||"").toUpperCase()}</div>`;}
+    if(it.band){h+=bandHTML(it.band);continue}
+    const s=it.s,i=SLOTINFO[s.slot]||{};
     h+=`<div class="timeblock"><div class="th">${esc(i.time||"")} — ${esc(i.room||"")}</div><div class="tb-body" style="grid-template-columns:1fr">${cardHTML(s,i.room||"",s.slot&&s.slot[0]==="k")}</div></div>`;
   }
   return h;
@@ -738,7 +763,7 @@ function render(){
   who.innerHTML=ME?`<b>${esc(ME.name)}</b>${esc((ME.roles&&ME.roles.length)?ME.roles.join(", "):(ME.role==="coach"?"Coach":ME.role==="race_director"?"Race Director":"Attendee"))} · <a onclick="signout()">reset</a>`:"";
   const m=document.getElementById("main");
   if(!ME){m.innerHTML=gateHTML("");return}
-  const nMine=SESSIONS.filter(s=>SEL.has(s.key)).length;
+  const nMine=SESSIONS.filter(s=>SEL.has(s.key)).length+ACT.size;
   const tabsHTML=(where)=>`<div class="tabs">
     ${["1","2","3"].map(d=>`<button class="tab ${TAB===d?"on":""}" onclick="goTab('${d}','${where}')">DAY ${d} · ${esc(DAY_META[d].date.split(",")[0]).toUpperCase()}</button>`).join("")}
     <button class="tab ${TAB==="my"?"on":""}" onclick="goTab('my','${where}')">MY SCHEDULE<span class="n">${nMine}</span></button>
