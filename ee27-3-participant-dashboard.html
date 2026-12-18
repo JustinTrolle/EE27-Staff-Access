@@ -371,10 +371,11 @@ let SVSTATE=null; // {open, opens_at}
 let SVSAVED={};try{SVSAVED=JSON.parse(localStorage.getItem("ee27_eventsurvey")||"{}")}catch(e){}
 let ME=null;try{ME=JSON.parse(localStorage.getItem("ee27_attendee")||"null")}catch(e){}
 let MYFB={};try{MYFB=JSON.parse(localStorage.getItem("ee27_myfeedback")||"{}")}catch(e){}
-let SESSIONS=[],SEL=new Set(),COUNTS={},CHK=new Set(),CHKCOUNTS={},TAB="1";
+let SESSIONS=[],SEL=new Set(),CHK=new Set(),TAB="1";
 let LOGOS={}; // id -> {name,link,w,h,updated_at,image}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+let TOAST_T=0;
+function toast(msg,ms){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(TOAST_T);TOAST_T=setTimeout(()=>t.classList.remove("show"),ms||2200)}
 // ---------- registration ----------
 function gateHTML(msg){
   return `<div class="gate">
@@ -425,26 +426,30 @@ function signout(){
 // ---------- data ----------
 async function loadAll(){
   try{
+    // each device asks only for its own picks and check-ins (a few dozen rows at most), never the whole event's
+    const mine=ME?"&attendee_id=eq."+encodeURIComponent(ME.id):null;
     const [rs,rsel,ratt,rsv]=await Promise.all([
       fetch(SUPA_URL+"/rest/v1/ee27_sessions?select=key,title,speaker,org,fmt,track,day,slot,summary,takeaways,logo_id&slot=not.is.null",{headers:H}),
-      fetch(SUPA_URL+"/rest/v1/ee27_selections?select=attendee_id,session_key,selected",{headers:H}),
-      fetch(SUPA_URL+"/rest/v1/ee27_attendance?select=attendee_id,session_key",{headers:H}),
+      mine?fetch(SUPA_URL+"/rest/v1/ee27_selections?select=session_key,selected"+mine,{headers:H}):null,
+      mine?fetch(SUPA_URL+"/rest/v1/ee27_attendance?select=session_key"+mine,{headers:H}):null,
       fetch(SUPA_URL+"/rest/v1/rpc/ee27_survey_state",{method:"POST",headers:H,body:"{}"})
     ]);
     if(rsv.ok)SVSTATE=await rsv.json();
     if(rs.ok)SESSIONS=await rs.json();
     await loadLogos();
-    COUNTS={};SEL=new Set();
-    if(rsel.ok)(await rsel.json()).forEach(s=>{
-      if(!s.selected)return;
-      COUNTS[s.session_key]=(COUNTS[s.session_key]||0)+1;
-      if(ME&&s.attendee_id===ME.id)SEL.add(s.session_key);
-    });
-    CHKCOUNTS={};CHK=new Set();
-    if(ratt.ok)(await ratt.json()).forEach(t=>{
-      CHKCOUNTS[t.session_key]=(CHKCOUNTS[t.session_key]||0)+1;
-      if(ME&&t.attendee_id===ME.id)CHK.add(t.session_key);
-    });
+    // a failed request keeps what is already on screen; taps still being saved are kept as the attendee left them
+    if(rsel&&rsel.ok){
+      const next=new Set();
+      (await rsel.json()).forEach(s=>{if(s.selected)next.add(s.session_key)});
+      PEND_SEL.forEach((on,k)=>{if(on)next.add(k);else next.delete(k)});
+      SEL=next;
+    }
+    if(ratt&&ratt.ok){
+      const next=new Set();
+      (await ratt.json()).forEach(t=>next.add(t.session_key));
+      PEND_CHK.forEach((on,k)=>{if(on)next.add(k);else next.delete(k)});
+      CHK=next;
+    }
   }catch(e){}
 }
 // session logos: details are re-checked each refresh, images are only downloaded when new or changed
@@ -487,33 +492,51 @@ function logoHTML(s){
 }
 function bySlot(slot){return SESSIONS.find(s=>s.slot===slot)}
 // ---------- actions ----------
+// taps still being saved: session key -> the state the attendee asked for
+const PEND_SEL=new Map(),PEND_CHK=new Map();
+// a save request that gives up after 12 seconds, so a weak signal becomes a clear message instead of a silent hang
+function saveFetch(url,opts){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+  return fetch(url,{...opts,signal:c.signal}).finally(()=>clearTimeout(t));
+}
+async function saveFailMsg(r){
+  // a registration that staff removed shows up as a missing-attendee error on the next save
+  try{if(r&&r.status===409){const j=await r.json();if(j&&j.code==="23503")return "This device's registration is no longer on file. Tap reset at the top and register again."}}catch(e){}
+  return "Couldn't save. Check your connection and try again.";
+}
+// shows the change straight away, saves it, and puts the button back with a message if the save did not go through
+async function saveTap(set,pend,key,on,send,okMsg){
+  pend.set(key,on);
+  if(on)set().add(key);else set().delete(key);
+  render();
+  let r=null,ok=false;
+  try{r=await send();ok=r.ok}catch(e){}
+  pend.delete(key);
+  if(ok){toast(okMsg);return}
+  if(on)set().delete(key);else set().add(key);
+  if(TAB!=="survey")render();
+  toast(await saveFailMsg(r),5500);
+}
 async function toggleSel(key){
-  const on=SEL.has(key);
-  if(on){
-    SEL.delete(key);COUNTS[key]=Math.max(0,(COUNTS[key]||1)-1);render();
-    await fetch(`${SUPA_URL}/rest/v1/ee27_selections?attendee_id=eq.${ME.id}&session_key=eq.${encodeURIComponent(key)}`,{method:"DELETE",headers:H});
-    toast("Removed from your schedule");
-  }else{
-    SEL.add(key);COUNTS[key]=(COUNTS[key]||0)+1;render();
-    await fetch(`${SUPA_URL}/rest/v1/ee27_selections?on_conflict=attendee_id,session_key`,{method:"POST",
-      headers:{...H,"Prefer":"resolution=merge-duplicates"},
-      body:JSON.stringify({attendee_id:ME.id,session_key:key,selected:true,status:"interested"})});
-    toast("Added to your schedule ✓");
-  }
+  if(PEND_SEL.has(key))return;
+  const on=!SEL.has(key);
+  await saveTap(()=>SEL,PEND_SEL,key,on,()=>on
+    ?saveFetch(`${SUPA_URL}/rest/v1/ee27_selections?on_conflict=attendee_id,session_key`,{method:"POST",
+        headers:{...H,"Prefer":"resolution=merge-duplicates"},
+        body:JSON.stringify({attendee_id:ME.id,session_key:key,selected:true,status:"interested"})})
+    :saveFetch(`${SUPA_URL}/rest/v1/ee27_selections?attendee_id=eq.${ME.id}&session_key=eq.${encodeURIComponent(key)}`,{method:"DELETE",headers:H}),
+    on?"Added to your schedule ✓":"Removed from your schedule");
 }
 async function checkIn(key){
-  if(CHK.has(key)){
-    if(!confirm("Undo this check-in? Only do this if you checked in by accident."))return;
-    CHK.delete(key);CHKCOUNTS[key]=Math.max(0,(CHKCOUNTS[key]||1)-1);render();
-    await fetch(`${SUPA_URL}/rest/v1/ee27_attendance?attendee_id=eq.${ME.id}&session_key=eq.${encodeURIComponent(key)}`,{method:"DELETE",headers:H});
-    toast("Check-in removed");
-    return;
-  }
-  CHK.add(key);CHKCOUNTS[key]=(CHKCOUNTS[key]||0)+1;render();
-  await fetch(`${SUPA_URL}/rest/v1/ee27_attendance?on_conflict=attendee_id,session_key`,{method:"POST",
-    headers:{...H,"Prefer":"resolution=ignore-duplicates"},
-    body:JSON.stringify({attendee_id:ME.id,session_key:key})});
-  toast("Checked in ✓");
+  if(PEND_CHK.has(key))return;
+  const on=!CHK.has(key);
+  if(!on&&!confirm("Undo this check-in? Only do this if you checked in by accident."))return;
+  await saveTap(()=>CHK,PEND_CHK,key,on,()=>on
+    ?saveFetch(`${SUPA_URL}/rest/v1/ee27_attendance?on_conflict=attendee_id,session_key`,{method:"POST",
+        headers:{...H,"Prefer":"resolution=ignore-duplicates"},
+        body:JSON.stringify({attendee_id:ME.id,session_key:key})})
+    :saveFetch(`${SUPA_URL}/rest/v1/ee27_attendance?attendee_id=eq.${ME.id}&session_key=eq.${encodeURIComponent(key)}`,{method:"DELETE",headers:H}),
+    on?"Checked in ✓":"Check-in removed");
 }
 const FB={};
 function fbState(key){if(!FB[key])FB[key]={content:MYFB[key]?.content||0,presenter:MYFB[key]?.presenter||0,fu:MYFB[key]?.fu||false};return FB[key]}
@@ -549,7 +572,6 @@ function stars(key,which){
 }
 function cardHTML(s,room,isKey){
   const sel=SEL.has(s.key),chk=CHK.has(s.key),done=MYFB[s.key]?.done;
-  const cnt=COUNTS[s.key]||0;
   const takeaways=Array.isArray(s.takeaways)?s.takeaways:[];
   return `<div class="card ${isKey?"key":""}" data-key="${esc(s.key)}">
     <div class="room">${esc(room)}</div>
