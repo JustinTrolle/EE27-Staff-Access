@@ -30,6 +30,8 @@ header .who a{color:#FFD3DD;cursor:pointer;text-decoration:underline}
 .gate input,.gate select{width:100%;padding:9px;border:1px solid var(--usat-gray-border);border-radius:3px;font-size:.9rem}
 .gate input[type=checkbox]{width:auto;padding:0;margin:0;flex-shrink:0;accent-color:var(--usat-red)}
 .gate .sv-opt{display:flex;align-items:center;gap:8px;font-size:.85rem}
+.gate .gate-note{background:var(--usat-red-tint);border-left:4px solid var(--usat-red);border-radius:3px;padding:10px 12px;margin-bottom:14px;font-size:.8rem;line-height:1.45;color:#333;text-align:left}
+.gate .gate-note b{color:var(--usat-red)}
 .gate .linkbox{background:#fff;border:1px solid var(--usat-blue);border-radius:4px;padding:12px 14px;margin-bottom:4px}
 .gate .linkbox b{display:block;font-family:var(--font-heading);font-size:.74rem;letter-spacing:.4px;color:var(--usat-blue);text-transform:uppercase}
 .gate .linkbox span{display:block;font-size:.76rem;color:var(--usat-gray-mid);margin:3px 0 8px;line-height:1.35}
@@ -413,10 +415,16 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 let TOAST_T=0;
 function toast(msg,ms){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(TOAST_T);TOAST_T=setTimeout(()=>t.classList.remove("show"),ms||2200)}
 // ---------- registration ----------
+// when Packet Pickup is, read from the Friday schedule so the note stays in step with it
+function packetPickupWhen(){
+  const row=(DAY_META["1"].rows||[]).find(r=>r[1]==="band"&&/packet pickup/i.test(r[2]||""));
+  return DAY_META["1"].date+(row?" ("+row[0]+")":"");
+}
 function gateHTML(msg,linkMsg){
   return `<div class="gate">
     <h2>WELCOME TO ENDURANCE EXCHANGE 2027</h2>
     <p>Register once to build your personal schedule, check in to sessions, and share feedback.</p>
+    <div class="gate-note"><b>Please note:</b> this sign-in is for the event schedule and for checking in to individual sessions. It does not register you for the event. All participants still need to register for the event at Packet Pickup on ${esc(packetPickupWhen())}.</div>
     <div class="linkbox">
       <b>Already registered on another device?</b>
       <span>Enter the email you registered with and your saved schedule loads here.</span>
