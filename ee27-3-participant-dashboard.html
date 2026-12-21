@@ -39,6 +39,7 @@ header .who a{color:#FFD3DD;cursor:pointer;text-decoration:underline}
 .gate .linkbox .err{margin-top:6px;text-align:left;min-height:0}
 .gate .gate-or{text-align:center;font-family:var(--font-heading);font-size:.68rem;letter-spacing:.6px;text-transform:uppercase;color:var(--usat-gray-mid);margin:16px 0 2px}
 .gate .gate-hint{font-size:.72rem;color:var(--usat-gray-mid);margin-top:4px;line-height:1.35}
+.gate label .pick-all{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;background:var(--usat-blue);color:#fff;font-size:.66rem;letter-spacing:.4px}
 .gate .err{color:var(--usat-red);font-size:.78rem;margin-top:8px;font-weight:bold;min-height:1em;text-align:center}
 .btn{font-family:var(--font-heading);font-size:.7rem;letter-spacing:.5px;padding:9px 15px;border-radius:4px;border:none;background:var(--usat-red);color:#fff;cursor:pointer}
 .btn:hover{background:#8a0a2b}
@@ -429,7 +430,7 @@ function gateHTML(msg,linkMsg){
     <label>Full name</label><input id="r-name" placeholder="Your name" autocomplete="name">
     <label>Email</label><input id="r-email" type="email" placeholder="you@example.com" autocomplete="email">
     <div class="gate-hint">Use the same email on your phone and computer and your schedule follows you.</div>
-    <label>I am a… (choose all that apply)</label>
+    <label>I am a… <span class="pick-all">Select all that apply</span></label>
     <div style="text-align:left;background:#fff;border:1px solid var(--usat-gray-border);border-radius:3px;padding:8px 10px">
       ${ROLE_OPTS.map(r=>`<label class="sv-opt" style="padding:3px 0"><input type="checkbox" name="r-role" value="${esc(r)}" ${r==="Other"?`onchange="document.getElementById('r-other-wrap').style.display=this.checked?'block':'none'"`:""}> ${esc(r)}</label>`).join("")}
       <div id="r-other-wrap" style="display:none;padding:4px 0 2px 24px">
@@ -447,7 +448,7 @@ async function register(){
   const otherTxt=(document.getElementById("r-other")||{value:""}).value.trim();
   if(roles.includes("Other")&&otherTxt)roles=roles.map(r=>r==="Other"?"Other: "+otherTxt:r);
   if(!name){document.getElementById("main").innerHTML=gateHTML("Please enter your name.");return}
-  if(!roles.length){document.getElementById("main").innerHTML=gateHTML("Please pick at least one role.");keepReg(name,email);return}
+  if(!roles.length){document.getElementById("main").innerHTML=gateHTML("Please select at least one role. You can select all that apply.");keepReg(name,email);return}
   // primary role keeps the coach/RD rollup on the tracking dashboard working
   const role=roles.includes("Coach")?"coach":roles.includes("Race Director")?"race_director":"other";
   try{
