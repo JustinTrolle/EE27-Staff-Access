@@ -52,6 +52,9 @@ header .who a{color:#FFD3DD;cursor:pointer;text-decoration:underline}
 .day-theme{font-size:.8rem;color:var(--usat-gray-mid);font-style:italic;margin-bottom:12px}
 .band{background:var(--usat-gray-light);border:1px solid var(--usat-gray-border);border-radius:4px;padding:8px 12px;font-size:.8rem;font-weight:bold;margin-bottom:10px;display:flex;gap:10px}
 .band .t{color:var(--usat-blue);white-space:nowrap}
+/* a highlighted programme row, in the light blue of the TrainingPeaks banner */
+.band.feature{background:#E1ECFF;border-color:#3177FF;border-left:5px solid #3177FF;color:var(--usat-blue);font-size:.86rem;padding:11px 12px}
+.band.feature .bn{color:var(--usat-gray-dark,#333)}
 .band .bn{display:block;font-weight:normal;font-size:.76rem;line-height:1.35;margin-top:2px}
 .band .actions{align-items:center;margin-top:8px}
 .band .bh{font-weight:normal;font-size:.72rem;color:var(--usat-gray-mid)}
@@ -128,6 +131,25 @@ footer{background:var(--usat-blue-dark);color:rgba(255,255,255,.75);text-align:c
 a.slogo:hover{box-shadow:0 0 0 1px var(--usat-gray-border)}
 .tab.print-tab{border-color:var(--usat-red);color:var(--usat-red)}
 .tab.print-tab:hover{background:var(--usat-red);color:#fff}
+/* ---------- Venue map (below the day buttons, above the TrainingPeaks strip) ---------- */
+.vmap{border:1px solid var(--usat-gray-border);border-left:5px solid var(--usat-red);border-radius:6px;background:#fff;margin:0 0 16px;box-shadow:0 2px 8px rgba(0,0,0,.10)}
+.vmap-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:12px 16px}
+.vmap-text{flex:1 1 260px;min-width:0}
+.vmap-text b{display:block;font-family:var(--font-heading);font-size:.9rem;color:var(--usat-blue)}
+.vmap-text span{display:block;font-size:.78rem;color:var(--usat-gray-mid);margin-top:2px;line-height:1.35}
+.vmap-btns{display:flex;flex-wrap:wrap;gap:8px}
+.vmap-btns .btn{display:inline-block;text-decoration:none;line-height:1.3}
+.vmap-body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s ease,visibility .35s}
+.vmap.open .vmap-body{grid-template-rows:1fr;visibility:visible}
+.vmap-inner{overflow:hidden;min-height:0}
+.vmap-pad{border-top:1px solid var(--usat-gray-border);padding:12px}
+@media(prefers-reduced-motion:reduce){.vmap-body{transition:none}}
+.vmap-body p{font-size:.74rem;color:var(--usat-gray-mid);margin-bottom:10px}
+.howto-frame{position:relative;width:100%;max-width:960px;margin:0 auto;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}
+.howto-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vmap-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px;align-items:start}
+.vmap-pages a{display:block;border:1px solid var(--usat-gray-border);border-radius:4px;overflow:hidden}
+.vmap-pages img{display:block;width:100%;height:auto}
 /* ---------- TrainingPeaks × EE27 sponsor strip ---------- */
 .tpee-strip *{margin:0;padding:0;box-sizing:border-box}
 .tpee-strip{
@@ -305,7 +327,7 @@ a.slogo:hover{box-shadow:0 0 0 1px var(--usat-gray-border)}
   }
   .utf-strip{margin-top:22px}
 @media print{
-  .tabs,.note,.actions,.fbform,.acc-toggle,.toast,footer,header .who,.pop,.bottom-jump,.tpee-strip,.utf-strip{display:none !important}
+  .tabs,.note,.actions,.fbform,.acc-toggle,.toast,footer,header .who,.pop,.bottom-jump,.vmap,.tpee-strip,.utf-strip{display:none !important}
   header{padding:10px 16px}
   header .logo{height:40px}
   body{font-size:12px}
@@ -337,7 +359,7 @@ const SUPA_KEY="sb_publishable_boHol6--f9_CgCSq1jyaSg_OuI42zyv";
 const H={"apikey":SUPA_KEY,"Authorization":"Bearer "+SUPA_KEY,"Content-Type":"application/json"};
 const ROOMS=["Caribbean Ballroom IV–VI","Boca I & II","Boca V & VI","Boca III & IV","Caribbean I–III"];
 const LETTERS=["a","b","c","d","e"];
-const DAY_META = {"1": {"date": "Friday, January 8", "theme": "Day 1 — Innovation and Intelligence", "rows": [["7:00 – 9:00 AM", "band", "Packet Pickup", "Attendees must pick up their credential before attending any sessions."], ["9:00 – 9:45 AM", "sess", 1], ["10:00 – 10:45 AM", "sess", 2], ["11:00 AM – 12:00 PM", "band", "Light Lunch", "On your own. Lunch is not provided."], ["12:00 – 1:00 PM", "key", "Artificial Intelligence & Innovation Keynote"], ["1:00 – 1:45 PM", "sess", 3], ["2:00 – 2:45 PM", "sess", 4], ["3:00 – 3:45 PM", "band", "Networking Time and Coffee Break — Expo Engagement"], ["4:00 – 4:45 PM", "sess", 5], ["5:00 – 5:45 PM", "sess", 6], ["6:00 – 7:00 PM", "band", "Welcome Reception in Foyer"]]}, "2": {"date": "Saturday, January 9", "theme": "Day 2 — Human Connection and Community", "rows": [["8:00 – 9:00 AM", "band", "Breakfast", "Provided. One plate per attendee."], ["9:00 – 10:00 AM", "key", "Human Connection and Community Keynote"], ["10:00 – 10:45 AM", "sess", 7], ["11:00 – 11:45 AM", "sess", 8], ["12:00 – 1:00 PM", "band", "Lunch", "Provided. One plate per attendee."], ["1:00 – 1:45 PM", "sess", 9], ["2:00 – 2:45 PM", "sess", 10], ["3:00 – 3:45 PM", "band", "Networking Time and Coffee Break — Expo Engagement"], ["4:00 – 4:45 PM", "sess", 11], ["5:00 – 5:45 PM", "sess", 12]]}, "3": {"date": "Sunday, January 10", "theme": "Day 3 — The Road to LA2028", "rows": [["7:00 AM", "band", "Fun Run", "Please arrive by 6:45 AM. Meet outside the main entrance to the Conference Center / entrance to Endurance Exchange.", "fun_run"], ["8:00 – 9:00 AM", "band", "Breakfast", "Provided. One plate per attendee."], ["9:00 – 9:45 AM", "key", "2026 State of the Sport Survey Presentation"], ["9:45 – 10:30 AM", "key", "USA Triathlon 2026 Behavioral Data and Trends"], ["10:30 – 11:30 AM", "key", "Panel Discussion: State of the Sport, Data and Trends"], ["11:30 AM – 12:30 PM", "band", "Networking Break + Lunch on own"], ["12:30 – 1:30 PM", "key", "Action Brainstorming"], ["1:45 – 2:30 PM", "sess", 13]]}};
+const DAY_META = {"1": {"date": "Friday, January 8", "theme": "Day 1 — Innovation and Intelligence", "rows": [["7:00 – 9:00 AM", "band", "Packet Pickup", "Attendees must pick up their credential before attending any sessions."], ["9:00 – 9:45 AM", "sess", 1], ["10:00 – 10:45 AM", "sess", 2], ["11:00 AM – 12:00 PM", "band", "Light Lunch", "On your own. Lunch is not provided."], ["12:00 – 1:00 PM", "key", "Artificial Intelligence & Innovation Keynote"], ["1:00 – 1:45 PM", "sess", 3], ["2:00 – 2:45 PM", "sess", 4], ["3:00 – 3:45 PM", "band", "Networking Time and Coffee Break — Expo Engagement"], ["4:00 – 4:45 PM", "sess", 5], ["5:00 – 5:45 PM", "sess", 6], ["6:00 – 7:00 PM", "band", "Welcome Reception in Foyer"]]}, "2": {"date": "Saturday, January 9", "theme": "Day 2 — Human Connection and Community", "rows": [["8:00 – 9:00 AM", "band", "Breakfast", "Provided. One plate per attendee."], ["9:00 – 10:00 AM", "key", "Human Connection and Community Keynote"], ["10:00 – 10:45 AM", "sess", 7], ["11:00 – 11:45 AM", "sess", 8], ["12:00 – 1:00 PM", "band", "Lunch", "Provided. One plate per attendee."], ["1:00 – 1:45 PM", "sess", 9], ["2:00 – 2:45 PM", "sess", 10], ["3:00 – 3:45 PM", "band", "Networking Time and Coffee Break — Expo Engagement"], ["4:00 – 4:45 PM", "sess", 11], ["5:00 – 5:45 PM", "sess", 12]]}, "3": {"date": "Sunday, January 10", "theme": "Day 3 — The Road to LA2028", "rows": [["7:00 AM", "band", "Fun Run", "Please arrive by 6:45 AM. Meet outside the main entrance to the Conference Center / entrance to Endurance Exchange.", "fun_run"], ["8:00 – 8:50 AM", "band", "Breakfast", "Provided. One plate per attendee."], ["8:50 – 9:10 AM", "band", "CEO Address", "Victoria Brumfield, CEO, USA Triathlon. Caribbean Ballroom IV–VI.", "", "feature"], ["9:10 – 9:55 AM", "key", "2026 State of the Sport Survey Presentation"], ["9:55 – 10:40 AM", "key", "USA Triathlon 2026 Behavioral Data and Trends"], ["10:40 – 11:30 AM", "key", "Panel Discussion: State of the Sport, Data and Trends"], ["11:30 AM – 12:30 PM", "band", "Networking Break + Lunch on own"], ["12:30 – 1:30 PM", "key", "Action Brainstorming"], ["1:45 – 2:30 PM", "sess", 13]]}};
 // slot -> {day,time} lookup built from DAY_META
 const SLOTINFO={};
 (function(){
@@ -686,9 +708,9 @@ function cardHTML(s,room,isKey){
 }
 function toggleCard(key){const el=cardEl(key);if(el)el.classList.toggle("open")}
 // a non-session row (meals, breaks, Fun Run); rows with an activity id get an interest button
-function bandHTML([time,,label,note,act]){
+function bandHTML([time,,label,note,act,feat]){
   const on=!!act&&ACT.has(act);
-  return `<div class="band"><span class="t">${esc(time)}</span><span>${esc(label)}${note?`<span class="bn">${esc(note)}</span>`:""}${act?`<span class="actions"><button class="act ${on?"on":""}" onclick="toggleAct('${esc(act)}')" title="${on?"Tap again if your plans change":"Let the organizers know you plan to join"}">${on?"✓ I'M INTERESTED":"☆ I'M INTERESTED IN JOINING"}</button><span class="bh">${on?"Thanks. Tap again if your plans change.":"Tap so we know how many to expect."}</span></span>`:""}</span></div>`;
+  return `<div class="band${feat?" feature":""}"><span class="t">${esc(time)}</span><span>${esc(label)}${note?`<span class="bn">${esc(note)}</span>`:""}${act?`<span class="actions"><button class="act ${on?"on":""}" onclick="toggleAct('${esc(act)}')" title="${on?"Tap again if your plans change":"Let the organizers know you plan to join"}">${on?"✓ I'M INTERESTED":"☆ I'M INTERESTED IN JOINING"}</button><span class="bh">${on?"Thanks. Tap again if your plans change.":"Tap so we know how many to expect."}</span></span>`:""}</span></div>`;
 }
 function dayHTML(d){
   const meta=DAY_META[d];
@@ -829,6 +851,7 @@ function render(){
   const who=document.getElementById("who");
   who.innerHTML=ME?`<b>${esc(ME.name)}</b>${esc((ME.roles&&ME.roles.length)?ME.roles.join(", "):(ME.role==="coach"?"Coach":ME.role==="race_director"?"Race Director":"Attendee"))} · <a onclick="signout()">reset</a>`:"";
   const m=document.getElementById("main");
+  if(!ME||TAB==="survey")HOWTO_OPEN=false;
   if(!ME){m.innerHTML=gateHTML("");return}
   const nMine=SESSIONS.filter(s=>SEL.has(s.key)).length+ACT.size;
   const tabsHTML=(where)=>`<div class="tabs">
@@ -839,14 +862,80 @@ function render(){
   </div>`;
   let h=tabsHTML("top");
   h+=TAB==="survey"?"":`<div class="note">Tap a session title for the full summary and takeaways. “Add to my schedule” tells us what you're interested in; “Check in” records that you attended; feedback goes straight to the education team.</div>`;
-  if(TAB!=="survey")h+=TPEE_BANNER;
+  if(TAB!=="survey")h+=howtoHTML()+venueMapHTML()+TPEE_BANNER;
   h+=TAB==="survey"?surveyHTML():TAB==="my"?myHTML():dayHTML(TAB);
   if(TAB!=="survey")h+=UTF_BANNER;
   h+=`<div class="bottom-jump" style="border-top:1px solid var(--usat-gray-border);margin-top:22px;padding-top:14px">
     <div style="font-size:.7rem;font-weight:bold;letter-spacing:.5px;color:var(--usat-gray-mid);text-transform:uppercase;margin-bottom:8px">Jump to another day</div>
     ${tabsHTML("bottom")}</div>`;
-  m.innerHTML=h;
+  setMainHTML(m,h);
   restoreForms(snap);
+}
+// ---------- how-to video ----------
+// An iframe restarts if it is removed or moved, so while the video is open a re-render
+// (60-second refresh, adding a session, changing day) swaps everything around it instead.
+const HOWTO_SRC="https://player.vimeo.com/video/1256881042?h=e5377f4275&dnt=1";
+let HOWTO_OPEN=false;
+function howtoFrame(){
+  return `<iframe src="${HOWTO_SRC}" title="How to use the Participant Dashboard (video)" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+}
+function howtoHTML(){
+  return `<section class="vmap ${HOWTO_OPEN?"open":""}" id="howto" aria-label="How to use this dashboard">
+  <div class="vmap-bar">
+    <div class="vmap-text"><b>HOW TO USE THIS DASHBOARD</b><span>A 4-minute video on building your schedule, finding rooms, checking in and giving feedback.</span></div>
+    <div class="vmap-btns">
+      <button class="btn" id="howto-btn" aria-expanded="${HOWTO_OPEN}" aria-controls="howto-body" onclick="toggleHowto()">${HOWTO_OPEN?"HIDE VIDEO":"WATCH VIDEO"}</button>
+    </div>
+  </div>
+  <div class="vmap-body" id="howto-body"><div class="vmap-inner"><div class="vmap-pad">
+    <div class="howto-frame" id="howto-frame">${HOWTO_OPEN?howtoFrame():""}</div>
+  </div></div></div>
+</section>`;
+}
+function toggleHowto(){
+  HOWTO_OPEN=!HOWTO_OPEN;
+  document.getElementById("howto").classList.toggle("open",HOWTO_OPEN);
+  // loaded only when opened (saves phone data); removed when hidden so the sound stops
+  document.getElementById("howto-frame").innerHTML=HOWTO_OPEN?howtoFrame():"";
+  const b=document.getElementById("howto-btn");
+  b.textContent=HOWTO_OPEN?"HIDE VIDEO":"WATCH VIDEO";b.setAttribute("aria-expanded",HOWTO_OPEN);
+}
+function setMainHTML(m,h){
+  const live=HOWTO_OPEN?document.getElementById("howto"):null;
+  if(!live){m.innerHTML=h;return}
+  const t=document.createElement("template");t.innerHTML=h;
+  const kids=[...t.content.childNodes],at=kids.findIndex(n=>n.id==="howto");
+  if(at<0||live.parentNode!==m){m.innerHTML=h;return}
+  [...m.childNodes].forEach(n=>{if(n!==live)n.remove()});
+  live.before(...kids.slice(0,at));
+  live.after(...kids.slice(at+1));
+}
+// ---------- venue map: open state is kept here so the 60-second refresh does not close it ----------
+const VMAP_PDF="EE27-Venue-Map-Caribe-Royale.pdf";
+let VMAP_OPEN=false;
+function venueMapHTML(){
+  return `<section class="vmap ${VMAP_OPEN?"open":""}" id="vmap" aria-label="Venue map">
+  <div class="vmap-bar">
+    <div class="vmap-text"><b>VENUE MAP</b><span>Find your session rooms at Caribe Royale, with directions from each tower and the lobby.</span></div>
+    <div class="vmap-btns">
+      <button class="btn" id="vmap-btn" aria-expanded="${VMAP_OPEN}" aria-controls="vmap-body" onclick="toggleVenueMap()">${VMAP_OPEN?"HIDE MAP":"VIEW MAP"}</button>
+      <a class="btn ghost" href="${VMAP_PDF}" download="EE27 Venue Map - Caribe Royale.pdf">DOWNLOAD PDF</a>
+    </div>
+  </div>
+  <div class="vmap-body" id="vmap-body"><div class="vmap-inner"><div class="vmap-pad">
+    <p>Tap a page to open it full size.</p>
+    <div class="vmap-pages">
+      <a href="ee27-venue-map-1.png" target="_blank" rel="noopener"><img src="ee27-venue-map-1.png" width="1469" height="1495" loading="lazy" alt="Property map: the convention center is north of the three hotel towers. EE27 sessions are in the Caribbean Ballroom and Boca rooms on its east side."></a>
+      <a href="ee27-venue-map-2.png" target="_blank" rel="noopener"><img src="ee27-venue-map-2.png" width="1469" height="1860" loading="lazy" alt="Room map of the Caribbean Ballroom, Boca rooms and foyer, with walking directions from Towers I, II and III and the lobby."></a>
+    </div>
+  </div></div></div>
+</section>`;
+}
+function toggleVenueMap(){
+  VMAP_OPEN=!VMAP_OPEN;
+  document.getElementById("vmap").classList.toggle("open",VMAP_OPEN);
+  const b=document.getElementById("vmap-btn");
+  b.textContent=VMAP_OPEN?"HIDE MAP":"VIEW MAP";b.setAttribute("aria-expanded",VMAP_OPEN);
 }
 const TPEE_BANNER=`<div class="tpee-strip">
   <div class="tpee-strip-inner">

@@ -83,6 +83,12 @@ Stage 4: presentation tracking by time slot (sign-ups, check-ins, ratings, comme
   hidden from participants automatically.
 - Per session: **Add to my schedule** (interest signal), **Check in** (attendance),
   **Give feedback** (1–5 stars for content and presenter, comments, follow-up request).
+- **How to use this dashboard** drop-down sits above the venue map (hidden on the survey tab
+  and in print). It plays the Vimeo video set in `HOWTO_SRC`; to swap the video, change that
+  link and keep the `?h=` code. The 60-second refresh leaves an open video playing.
+- **Venue map** strip sits between the day buttons and the TrainingPeaks banner (hidden on the
+  survey tab and in print). It shows `ee27-venue-map-1.png` and `ee27-venue-map-2.png` and
+  downloads `EE27-Venue-Map-Caribe-Royale.pdf`. If the map changes, replace all three files.
 - "My Schedule" tab shows their picks in chronological order.
 - Sunday 7:00 AM **Fun Run** row has an **I'm interested in joining** button so staff
   can plan for numbers. It is stored in `ee27_activity_interest` (one row per attendee),
