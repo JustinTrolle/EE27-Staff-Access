@@ -280,7 +280,7 @@ function cardHTML(s, showSlot){
     <span class="signups ${COUNTS[s.key]?"":"zero"}" onclick="showSignups('${esc(s.key)}')" title="Click to see who signed up and export the list">👥 ${COUNTS[s.key]||0} signed up</span>${logoName(s)?`<span class="logotag" title="This logo shows on the session's card on the Participant Dashboard">🏷 ${esc(logoName(s))}</span>`:""}<br>
     <span class="acc-toggle" onclick="toggle('${esc(s.key)}')">Details</span>
     <div class="acc-body">
-      <h5>Summary</h5><p>${esc(s.summary)}</p>
+      <h5>Summary</h5><p style="white-space:pre-line">${esc(s.summary)}</p>
       <h5>Key Takeaways</h5><ul>${takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
       ${s.notes?`<p class="note">${esc(s.notes)}</p>`:""}
       <button class="dl-btn" onclick="downloadPDF('${esc(s.key)}')">DOWNLOAD PDF</button>

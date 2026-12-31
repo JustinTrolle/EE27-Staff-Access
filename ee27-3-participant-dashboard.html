@@ -695,7 +695,7 @@ function cardHTML(s,room,isKey){
     <span class="fmt">${esc(s.fmt)}</span>
     <span class="acc-toggle" onclick="toggleCard('${esc(s.key)}')">Details</span>
     <div class="acc-body">
-      ${s.summary?`<h5>Summary</h5><p>${esc(s.summary)}</p>`:""}
+      ${s.summary?`<h5>Summary</h5><p style="white-space:pre-line">${esc(s.summary)}</p>`:""}
       ${takeaways.length?`<h5>Key Takeaways</h5><ul>${takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
     </div>
     <div class="actions">
